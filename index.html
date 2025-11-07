@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta http-equiv="X-UA-Compatible" content="IE=edge" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Birthday Wisher</title>
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <header class="app-header">
+      <div class="branding">
+        <figure class="branding-logo" aria-label="Organization logo">
+          <img
+            id="app-logo"
+            src="https://ui-avatars.com/api/?name=KM&background=1d4ed8&color=fff&size=256"
+            alt="Kanavu Meipada logo"
+          />
+        </figure>
+        <div class="title-stack">
+          <h1 id="app-title">Kanavu Meipada Birthday Wisher</h1>
+          <p>Celebrate teammates with personalized wishes and instant WhatsApp chats.</p>
+        </div>
+        <div class="logo-actions">
+          <button class="btn ghost admin-only" id="change-logo-btn" type="button">Change Logo</button>
+          <button class="btn ghost admin-only" id="remove-logo-btn" type="button">Remove Logo</button>
+          <button class="btn ghost admin-only" id="edit-title-btn" type="button">Edit Title</button>
+          <button class="btn" id="admin-toggle-btn" type="button">Admin Login</button>
+        </div>
+      </div>
+      <input type="file" id="logo-input" accept="image/*" hidden />
+    </header>
+
+    <main class="layout">
+      <section class="panel" aria-labelledby="today-title">
+        <div class="panel-header">
+          <h2 id="today-title">Today&rsquo;s Birthdays</h2>
+          <button class="btn ghost" id="refresh-btn" type="button">Refresh</button>
+        </div>
+        <div id="today-birthdays" class="card-grid empty-state">
+          <p>No birthdays today. Check the full list to send early wishes!</p>
+        </div>
+      </section>
+
+      <section class="panel" aria-labelledby="all-title">
+        <div class="panel-header">
+          <h2 id="all-title">All Profiles</h2>
+          <div class="panel-actions">
+            <button class="btn admin-only" id="add-profile-btn" type="button">Add Person</button>
+            <button class="btn ghost admin-only" id="reset-data-btn" type="button">Reset Sample Data</button>
+          </div>
+        </div>
+        <div id="all-birthdays" class="table-wrapper">
+          <table aria-label="Birthday profiles">
+            <thead>
+              <tr>
+                <th scope="col">Name</th>
+                <th scope="col">Birthday</th>
+                <th scope="col">WhatsApp</th>
+                <th scope="col">Actions</th>
+              </tr>
+            </thead>
+            <tbody id="profile-rows">
+              <tr class="empty-row">
+                <td colspan="4">No profiles yet. Add the first birthday!</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <section class="panel" aria-labelledby="wishes-title">
+        <div class="panel-header">
+          <h2 id="wishes-title">Latest Wishes</h2>
+        </div>
+        <div id="wishes-list" class="timeline empty-state">
+          <p>Once people start wishing, the messages will appear here.</p>
+        </div>
+      </section>
+    </main>
+
+    <dialog id="admin-dialog" class="modal">
+      <form id="admin-form" method="dialog">
+        <header>
+          <h3>Admin Access</h3>
+          <p>Enter the admin passcode to manage profiles and branding.</p>
+        </header>
+        <div class="field-grid">
+          <label class="full-width">
+            <span>Passcode</span>
+            <input type="password" id="admin-password" name="password" required />
+          </label>
+        </div>
+        <footer class="modal-actions">
+          <button type="submit" class="btn">Unlock</button>
+          <button type="button" class="btn ghost" data-close-dialog>Cancel</button>
+        </footer>
+      </form>
+    </dialog>
+
+    <dialog id="profile-dialog" class="modal">
+      <form id="profile-form" method="dialog">
+        <header>
+          <h3 id="profile-dialog-title">Add Person</h3>
+        </header>
+        <div class="field-grid">
+          <label>
+            <span>Name</span>
+            <input type="text" id="profile-name" name="name" required />
+          </label>
+          <label>
+            <span>Birthday</span>
+            <input type="date" id="profile-birthday" name="birthday" required />
+          </label>
+          <label>
+            <span>Photo URL</span>
+            <input
+              type="url"
+              id="profile-photo-url"
+              name="photoUrl"
+              placeholder="https://example.com/photo.jpg"
+            />
+            <small class="help-text">Paste a link or upload an image below.</small>
+          </label>
+          <label>
+            <span>Upload Photo</span>
+            <input type="file" id="profile-photo-file" accept="image/*" />
+            <div class="photo-preview" aria-live="polite">
+              <img id="profile-photo-preview" alt="Profile preview" />
+              <button type="button" class="btn small ghost" id="clear-photo-btn">Remove Photo</button>
+            </div>
+          </label>
+          <label>
+            <span>WhatsApp Number</span>
+            <input
+              type="tel"
+              id="profile-whatsapp"
+              name="whatsapp"
+              placeholder="+911234567890"
+            />
+          </label>
+        </div>
+        <footer class="modal-actions">
+          <button type="submit" class="btn">Save</button>
+          <button type="button" class="btn ghost" data-close-dialog>Cancel</button>
+        </footer>
+      </form>
+    </dialog>
+
+    <dialog id="wish-dialog" class="modal">
+      <form id="wish-form" method="dialog">
+        <header>
+          <h3 id="wish-dialog-title">Send a Wish</h3>
+          <p id="wish-dialog-subtitle"></p>
+        </header>
+        <div class="field-grid">
+          <label>
+            <span>Your name</span>
+            <input type="text" id="wish-from" name="from" required />
+          </label>
+          <label class="full-width">
+            <span>Your message</span>
+            <textarea id="wish-message" name="message" rows="4" required></textarea>
+          </label>
+        </div>
+        <footer class="modal-actions">
+          <button type="submit" class="btn">Send wish</button>
+          <button type="button" class="btn ghost" data-close-dialog>Cancel</button>
+        </footer>
+      </form>
+    </dialog>
+
+    <template id="today-card-template">
+      <article class="card birthday-card">
+        <figure class="avatar">
+          <img alt="" />
+        </figure>
+        <div class="card-body">
+          <h3 class="card-title"></h3>
+          <p class="card-subtitle"></p>
+          <div class="card-actions">
+            <button type="button" class="btn small" data-action="wish">Wish Here</button>
+            <a class="btn small ghost" data-action="whatsapp" target="_blank" rel="noopener">WhatsApp</a>
+          </div>
+        </div>
+      </article>
+    </template>
+
+    <template id="wish-item-template">
+      <article class="timeline-item">
+        <header>
+          <strong class="wish-from"></strong>
+          <span class="wish-date"></span>
+        </header>
+        <p class="wish-message"></p>
+        <footer class="wish-target"></footer>
+      </article>
+    </template>
+
+    <script src="app.js" defer></script>
+  </body>
+</html>
+
