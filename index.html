@@ -1,203 +1,477 @@
 <!DOCTYPE html>
-<html lang="en">
-  <head>
-    <meta charset="UTF-8" />
-    <meta http-equiv="X-UA-Compatible" content="IE=edge" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Birthday Wisher</title>
-    <link rel="stylesheet" href="styles.css" />
-  </head>
-  <body>
-    <header class="app-header">
-      <div class="branding">
-        <figure class="branding-logo" aria-label="Organization logo">
-          <img
-            id="app-logo"
-            src="https://ui-avatars.com/api/?name=KM&background=1d4ed8&color=fff&size=256"
-            alt="Kanavu Meipada logo"
-          />
-        </figure>
-        <div class="title-stack">
-          <h1 id="app-title">Kanavu Meipada Birthday Wisher</h1>
-          <p>Celebrate teammates with personalized wishes and instant WhatsApp chats.</p>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta http-equiv="X-UA-Compatible" content="IE=edge" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Birthday Wisher - Smart WhatsApp Birthday Automation</title>
+  <meta name="description" content="Manage birthdays of friends and family, generate personalized AI prompt wishes, and send instant WhatsApp birthday greetings." />
+  
+  <!-- Modern Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;600;700;800;900&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  
+  <!-- FontAwesome 6 Icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" integrity="sha512-DTOQO9RWCH3ppGqcWaEA1BIZOC6xxalwEsw9c2QQeAIftl+Vegovlnee1c9QX4TctnWMn13TZye+giMm8e2LwA==" crossorigin="anonymous" referrerpolicy="no-referrer" />
+  
+  <!-- Canvas Confetti Library -->
+  <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.2/dist/confetti.browser.min.js"></script>
+
+  <!-- Application Stylesheet -->
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <!-- Ambient Floating Gradient Blobs -->
+  <div class="ambient-bg" aria-hidden="true">
+    <div class="ambient-blob-1"></div>
+    <div class="ambient-blob-2"></div>
+  </div>
+
+  <!-- Main Sticky Navigation Bar -->
+  <header class="app-navbar">
+    <div class="nav-container">
+      <div class="brand-wrapper" id="nav-brand-btn" title="Birthday Wisher Home">
+        <div class="brand-icon-box">
+          <i class="fa-solid fa-cake-candles"></i>
         </div>
-        <div class="logo-actions">
-          <button class="btn ghost admin-only" id="change-logo-btn" type="button">Change Logo</button>
-          <button class="btn ghost admin-only" id="remove-logo-btn" type="button">Remove Logo</button>
-          <button class="btn ghost admin-only" id="edit-title-btn" type="button">Edit Title</button>
-          <button class="btn" id="admin-toggle-btn" type="button">Admin Login</button>
+        <div class="brand-titles">
+          <h1>Birthday Wisher</h1>
+          <p>Smart AI wishes & instant WhatsApp celebration</p>
         </div>
       </div>
-      <input type="file" id="logo-input" accept="image/*" hidden />
-    </header>
 
-    <main class="layout">
-      <section class="panel" aria-labelledby="today-title">
-        <div class="panel-header">
-          <h2 id="today-title">Today&rsquo;s Birthdays</h2>
-          <button class="btn ghost" id="refresh-btn" type="button">Refresh</button>
-        </div>
-        <div id="today-birthdays" class="card-grid empty-state">
-          <p>No birthdays today. Check the full list to send early wishes!</p>
-        </div>
-      </section>
+      <div class="nav-actions">
+        <!-- Theme Toggle Button -->
+        <button type="button" class="btn btn-secondary btn-icon-only" id="theme-toggle-btn" title="Toggle Dark/Light Mode" aria-label="Toggle Dark or Light theme">
+          <i class="fa-solid fa-moon" id="theme-icon"></i>
+        </button>
 
-      <section class="panel" aria-labelledby="all-title">
-        <div class="panel-header">
-          <h2 id="all-title">All Profiles</h2>
-          <div class="panel-actions">
-            <button class="btn admin-only" id="add-profile-btn" type="button">Add Person</button>
-            <button class="btn ghost admin-only" id="reset-data-btn" type="button">Reset Sample Data</button>
+        <!-- Confetti Cannon Quick Trigger -->
+        <button type="button" class="btn btn-secondary btn-icon-only" id="global-confetti-btn" title="Blast Confetti" aria-label="Celebrate with confetti">
+          <i class="fa-solid fa-wand-magic-sparkles text-pink"></i>
+        </button>
+
+        <!-- User Account Menu -->
+        <div class="user-menu-box">
+          <button type="button" class="user-badge-btn" id="user-menu-toggle-btn" aria-haspopup="true" aria-expanded="false">
+            <div class="user-avatar-sm" id="nav-user-avatar">U</div>
+            <span id="nav-user-name">Guest User</span>
+            <i class="fa-solid fa-chevron-down text-xs"></i>
+          </button>
+          <div class="user-dropdown" id="user-dropdown-menu" role="menu">
+            <button type="button" class="dropdown-item" id="dropdown-profile-btn" role="menuitem">
+              <i class="fa-regular fa-user"></i> My Account
+            </button>
+            <button type="button" class="dropdown-item" id="dropdown-switch-user-btn" role="menuitem">
+              <i class="fa-solid fa-arrow-right-arrow-left"></i> Switch User / Login
+            </button>
+            <button type="button" class="dropdown-item" id="dropdown-demo-account-btn" role="menuitem">
+              <i class="fa-solid fa-wand-magic-sparkles"></i> Load Demo Sample
+            </button>
+            <div class="dropdown-divider"></div>
+            <button type="button" class="dropdown-item text-danger" id="dropdown-logout-btn" role="menuitem">
+              <i class="fa-solid fa-arrow-right-from-bracket"></i> Logout
+            </button>
           </div>
         </div>
-        <div id="all-birthdays" class="table-wrapper">
-          <table aria-label="Birthday profiles">
-            <thead>
-              <tr>
-                <th scope="col">Name</th>
-                <th scope="col">Birthday</th>
-                <th scope="col">WhatsApp</th>
-                <th scope="col">Actions</th>
-              </tr>
-            </thead>
-            <tbody id="profile-rows">
-              <tr class="empty-row">
-                <td colspan="4">No profiles yet. Add the first birthday!</td>
-              </tr>
-            </tbody>
-          </table>
-        </div>
-      </section>
+      </div>
+    </div>
+  </header>
 
-      <section class="panel" aria-labelledby="wishes-title">
-        <div class="panel-header">
-          <h2 id="wishes-title">Latest Wishes</h2>
+  <!-- Main Application Body -->
+  <main class="app-main-layout">
+    <!-- Live Stats Overview Ribbon -->
+    <section class="stats-ribbon" aria-label="Quick statistics">
+      <div class="stat-card">
+        <div class="stat-icon-wrap indigo">
+          <i class="fa-solid fa-users"></i>
         </div>
-        <div id="wishes-list" class="timeline empty-state">
-          <p>Once people start wishing, the messages will appear here.</p>
+        <div class="stat-info">
+          <h3 id="stat-total-contacts">0</h3>
+          <p>Total Friends & Family</p>
         </div>
-      </section>
-    </main>
+      </div>
 
-    <dialog id="admin-dialog" class="modal">
-      <form id="admin-form" method="dialog">
-        <header>
-          <h3>Admin Access</h3>
-          <p>Enter the admin passcode to manage profiles and branding.</p>
-        </header>
-        <div class="field-grid">
-          <label class="full-width">
-            <span>Passcode</span>
-            <input type="password" id="admin-password" name="password" required />
-          </label>
+      <div class="stat-card">
+        <div class="stat-icon-wrap pink">
+          <i class="fa-solid fa-gift"></i>
         </div>
-        <footer class="modal-actions">
-          <button type="submit" class="btn">Unlock</button>
-          <button type="button" class="btn ghost" data-close-dialog>Cancel</button>
-        </footer>
-      </form>
-    </dialog>
-
-    <dialog id="profile-dialog" class="modal">
-      <form id="profile-form" method="dialog">
-        <header>
-          <h3 id="profile-dialog-title">Add Person</h3>
-        </header>
-        <div class="field-grid">
-          <label>
-            <span>Name</span>
-            <input type="text" id="profile-name" name="name" required />
-          </label>
-          <label>
-            <span>Birthday</span>
-            <input type="date" id="profile-birthday" name="birthday" required />
-          </label>
-          <label>
-            <span>Photo URL</span>
-            <input
-              type="url"
-              id="profile-photo-url"
-              name="photoUrl"
-              placeholder="https://example.com/photo.jpg"
-            />
-            <small class="help-text">Paste a link or upload an image below.</small>
-          </label>
-          <label>
-            <span>Upload Photo</span>
-            <input type="file" id="profile-photo-file" accept="image/*" />
-            <div class="photo-preview" aria-live="polite">
-              <img id="profile-photo-preview" alt="Profile preview" />
-              <button type="button" class="btn small ghost" id="clear-photo-btn">Remove Photo</button>
-            </div>
-          </label>
-          <label>
-            <span>WhatsApp Number</span>
-            <input
-              type="tel"
-              id="profile-whatsapp"
-              name="whatsapp"
-              placeholder="+911234567890"
-            />
-          </label>
+        <div class="stat-info">
+          <h3 id="stat-today-birthdays">0</h3>
+          <p>Birthdays Today</p>
         </div>
-        <footer class="modal-actions">
-          <button type="submit" class="btn">Save</button>
-          <button type="button" class="btn ghost" data-close-dialog>Cancel</button>
-        </footer>
-      </form>
-    </dialog>
+      </div>
 
-    <dialog id="wish-dialog" class="modal">
-      <form id="wish-form" method="dialog">
-        <header>
-          <h3 id="wish-dialog-title">Send a Wish</h3>
-          <p id="wish-dialog-subtitle"></p>
-        </header>
-        <div class="field-grid">
-          <label>
-            <span>Your name</span>
-            <input type="text" id="wish-from" name="from" required />
-          </label>
-          <label class="full-width">
-            <span>Your message</span>
-            <textarea id="wish-message" name="message" rows="4" required></textarea>
-          </label>
+      <div class="stat-card">
+        <div class="stat-icon-wrap amber">
+          <i class="fa-regular fa-calendar-check"></i>
         </div>
-        <footer class="modal-actions">
-          <button type="submit" class="btn">Send wish</button>
-          <button type="button" class="btn ghost" data-close-dialog>Cancel</button>
-        </footer>
-      </form>
-    </dialog>
+        <div class="stat-info">
+          <h3 id="stat-upcoming-birthdays">0</h3>
+          <p>Upcoming This Month</p>
+        </div>
+      </div>
 
-    <template id="today-card-template">
-      <article class="card birthday-card">
-        <figure class="avatar">
-          <img alt="" />
-        </figure>
-        <div class="card-body">
-          <h3 class="card-title"></h3>
-          <p class="card-subtitle"></p>
-          <div class="card-actions">
-            <button type="button" class="btn small" data-action="wish">Wish Here</button>
-            <a class="btn small ghost" data-action="whatsapp" target="_blank" rel="noopener">WhatsApp</a>
+      <div class="stat-card">
+        <div class="stat-icon-wrap emerald">
+          <i class="fa-brands fa-whatsapp"></i>
+        </div>
+        <div class="stat-info">
+          <h3 id="stat-wishes-sent">0</h3>
+          <p>WhatsApp Wishes Sent</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Hero Spotlight: Today's Celebrations -->
+    <section class="spotlight-panel" id="today-spotlight-section">
+      <div class="panel-header-flex">
+        <div class="panel-title-with-badge">
+          <h2>Today's Celebrations</h2>
+          <span class="glow-badge" id="today-count-badge">0 Celebrating</span>
+        </div>
+        <button type="button" class="btn btn-secondary btn-sm" id="refresh-today-btn">
+          <i class="fa-solid fa-arrows-rotate"></i> Refresh Check
+        </button>
+      </div>
+
+      <!-- Container for Today's Birthday Cards or Empty Notice -->
+      <div class="today-cards-grid" id="today-cards-container">
+        <!-- Rendered dynamically by JS -->
+      </div>
+    </section>
+
+    <!-- Contacts Management & Directory -->
+    <section class="directory-section">
+      <div class="directory-controls">
+        <div class="controls-top-row">
+          <!-- Search Bar -->
+          <div class="search-input-wrap">
+            <i class="fa-solid fa-magnifying-glass"></i>
+            <input type="text" id="contact-search-input" placeholder="Search friends by name, phone, notes..." autocomplete="off" />
+          </div>
+
+          <!-- Action Buttons Group -->
+          <div class="controls-action-group">
+            <button type="button" class="btn btn-primary" id="open-add-contact-btn">
+              <i class="fa-solid fa-plus"></i> Add Person
+            </button>
+            <button type="button" class="btn btn-secondary" id="open-csv-upload-btn" title="Upload Contacts via CSV">
+              <i class="fa-solid fa-file-arrow-up"></i> Upload Contacts (CSV)
+            </button>
+            <button type="button" class="btn btn-secondary btn-icon-only" id="export-contacts-btn" title="Export Contacts as CSV">
+              <i class="fa-solid fa-download"></i>
+            </button>
           </div>
         </div>
-      </article>
-    </template>
 
-    <template id="wish-item-template">
-      <article class="timeline-item">
-        <header>
-          <strong class="wish-from"></strong>
-          <span class="wish-date"></span>
-        </header>
-        <p class="wish-message"></p>
-        <footer class="wish-target"></footer>
-      </article>
-    </template>
+        <!-- Filter Pills Bar -->
+        <div class="filter-pills-bar" id="category-filter-bar">
+          <button type="button" class="filter-pill active" data-filter="all">All Contacts</button>
+          <button type="button" class="filter-pill" data-filter="today">🎂 Today Only</button>
+          <button type="button" class="filter-pill" data-filter="upcoming">⏳ Upcoming (30 Days)</button>
+          <button type="button" class="filter-pill" data-filter="Family">❤️ Family</button>
+          <button type="button" class="filter-pill" data-filter="Bestie">⭐ Best Friends</button>
+          <button type="button" class="filter-pill" data-filter="Friend">🤝 Friends</button>
+          <button type="button" class="filter-pill" data-filter="Work">💼 Work / Teammate</button>
+          <button type="button" class="filter-pill" data-filter="Other">✨ Other</button>
+        </div>
+      </div>
 
-    <script src="app.js" defer></script>
-  </body>
+      <!-- Main Directory Grid -->
+      <div class="contacts-grid" id="contacts-container" style="margin-top: 1.5rem;">
+        <!-- Rendered dynamically by JS -->
+      </div>
+    </section>
+
+    <!-- Sent Wishes Timeline Panel -->
+    <section class="wishes-history-panel">
+      <div class="panel-header-flex">
+        <div class="panel-title-with-badge">
+          <h2>Recent Birthday Wishes History</h2>
+        </div>
+        <button type="button" class="btn btn-secondary btn-sm" id="clear-wishes-history-btn">
+          <i class="fa-regular fa-trash-can"></i> Clear History
+        </button>
+      </div>
+      <div class="wishes-timeline" id="wishes-timeline-container">
+        <!-- Rendered dynamically by JS -->
+      </div>
+    </section>
+  </main>
+
+  <!-- Application Footer -->
+  <footer class="app-footer">
+    <p>
+      🎂 <strong>Birthday Wisher</strong> &mdash; Built with ❤️ for celebrating friends & loved ones.
+    </p>
+    <p style="margin-top: 0.35rem; font-size: 0.8rem;">
+      Smart AI prompt generator &bull; Direct WhatsApp integration &bull; Multi-user local privacy
+    </p>
+  </footer>
+
+  <!-- Toast Notification Container -->
+  <div class="toast-container" id="toast-container" aria-live="polite"></div>
+
+  <!-- =========================================================================
+       MODALS & DIALOGS
+       ========================================================================= -->
+
+  <!-- 1. Authentication Dialog (Login / Register / Switch) -->
+  <dialog id="auth-dialog" class="app-modal">
+    <div class="modal-header">
+      <h3 id="auth-dialog-title">User Account</h3>
+      <button type="button" class="modal-close-btn" data-close-modal><i class="fa-solid fa-xmark"></i></button>
+    </div>
+    <form id="auth-form" method="dialog">
+      <div class="modal-body">
+        <div class="form-group">
+          <label for="auth-username">Your Name / Username</label>
+          <input type="text" id="auth-username" class="input-ctrl" placeholder="e.g. Kapilash / Priya" required />
+        </div>
+        <div class="form-group">
+          <label for="auth-phone">Your WhatsApp Number (Optional sender info)</label>
+          <input type="tel" id="auth-phone" class="input-ctrl" placeholder="+91 9876543210" />
+        </div>
+        <div class="form-group">
+          <label for="auth-avatar-style">Your Profile Avatar</label>
+          <select id="auth-avatar-style" class="input-ctrl">
+            <option value="initials">Dynamic Name Initials</option>
+            <option value="bottts">Fun Avatar (Robot/Art)</option>
+            <option value="micah">Stylish Portrait</option>
+          </select>
+        </div>
+        <p style="font-size: 0.82rem; color: var(--text-muted);">
+          <i class="fa-solid fa-shield-halved"></i> Each user account has an isolated contact list and wish history stored securely on your browser.
+        </p>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" data-close-modal>Cancel</button>
+        <button type="submit" class="btn btn-primary" id="auth-submit-btn">Save & Login</button>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- 2. Contact Add / Edit Dialog -->
+  <dialog id="contact-dialog" class="app-modal">
+    <div class="modal-header">
+      <h3 id="contact-dialog-title">Add New Person</h3>
+      <button type="button" class="modal-close-btn" data-close-modal><i class="fa-solid fa-xmark"></i></button>
+    </div>
+    <form id="contact-form" method="dialog">
+      <div class="modal-body">
+        <div class="form-row-2">
+          <div class="form-group">
+            <label for="contact-name">Full Name <span class="text-danger">*</span></label>
+            <input type="text" id="contact-name" name="name" class="input-ctrl" placeholder="e.g. Rahul Sharma" required />
+          </div>
+          <div class="form-group">
+            <label for="contact-birthday">Birthday Date <span class="text-danger">*</span></label>
+            <input type="date" id="contact-birthday" name="birthday" class="input-ctrl" required />
+          </div>
+        </div>
+
+        <div class="form-row-2">
+          <div class="form-group">
+            <label for="contact-whatsapp">WhatsApp Number <span class="text-danger">*</span></label>
+            <input type="tel" id="contact-whatsapp" name="whatsapp" class="input-ctrl" placeholder="e.g. +91 9876543210" required />
+            <small>Include country code (e.g. +91, +94, +1, +44)</small>
+          </div>
+          <div class="form-group">
+            <label for="contact-relationship">Relationship / Group</label>
+            <select id="contact-relationship" name="relationship" class="input-ctrl">
+              <option value="Friend">🤝 Friend</option>
+              <option value="Bestie">⭐ Best Friend / Bestie</option>
+              <option value="Family">❤️ Family / Relative</option>
+              <option value="Work">💼 Work / Teammate</option>
+              <option value="Partner">💖 Partner / Special</option>
+              <option value="Other">✨ Other</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label for="contact-photo-url">Photo URL or Upload</label>
+          <input type="url" id="contact-photo-url" name="photoUrl" class="input-ctrl" placeholder="https://example.com/photo.jpg" />
+          <div style="display: flex; gap: 0.5rem; align-items: center; margin-top: 0.4rem;">
+            <label class="btn btn-secondary btn-sm" style="cursor: pointer;">
+              <i class="fa-solid fa-upload"></i> Choose Image File
+              <input type="file" id="contact-photo-file" accept="image/*" style="display: none;" />
+            </label>
+            <button type="button" class="btn btn-secondary btn-sm" id="contact-avatar-gen-btn">
+              <i class="fa-solid fa-dice"></i> Generate Random Avatar
+            </button>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label for="contact-notes">Notes / Nickname / Inside Jokes (Used by AI Generator)</label>
+          <input type="text" id="contact-notes" name="notes" class="input-ctrl" placeholder="e.g. Likes cricket, nickname 'Chotta', funny coder" />
+          <small>AI uses this context to personalize your birthday prompt!</small>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" data-close-modal>Cancel</button>
+        <button type="submit" class="btn btn-primary" id="save-contact-btn">Save Contact</button>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- 3. Smart AI Prompt Wish Generator & WhatsApp Sender Dialog -->
+  <dialog id="wish-dialog" class="app-modal">
+    <div class="modal-header">
+      <h3 id="wish-dialog-title"><i class="fa-solid fa-wand-magic-sparkles text-pink"></i> Smart Birthday Wish Generator</h3>
+      <button type="button" class="modal-close-btn" data-close-modal><i class="fa-solid fa-xmark"></i></button>
+    </div>
+    <form id="wish-form" method="dialog">
+      <div class="modal-body">
+        <div style="display: flex; align-items: center; gap: 0.75rem; padding: 0.75rem; background: var(--bg-muted); border-radius: var(--radius-sm);">
+          <img id="wish-target-avatar" src="" alt="Avatar" style="width: 44px; height: 44px; border-radius: 50%; object-fit: cover;" />
+          <div>
+            <div id="wish-target-name" style="font-weight: 700; font-size: 1.05rem;">Recipient Name</div>
+            <div id="wish-target-meta" style="font-size: 0.8rem; color: var(--text-muted);">Birthday &bull; WhatsApp</div>
+          </div>
+        </div>
+
+        <!-- Tone Selection Matrix -->
+        <div class="form-group">
+          <label>Select Wish Tone / Style:</label>
+          <div class="tone-selector-grid" id="tone-selector-grid">
+            <button type="button" class="tone-card-btn active" data-tone="heartfelt">
+              <span class="emoji">🌟</span>
+              <span>Heartfelt</span>
+            </button>
+            <button type="button" class="tone-card-btn" data-tone="funny">
+              <span class="emoji">😂</span>
+              <span>Funny & Roast</span>
+            </button>
+            <button type="button" class="tone-card-btn" data-tone="tamil">
+              <span class="emoji">🌴</span>
+              <span>Tamil Kavithai</span>
+            </button>
+            <button type="button" class="tone-card-btn" data-tone="tanglish">
+              <span class="emoji">🔥</span>
+              <span>Tanglish Vibes</span>
+            </button>
+            <button type="button" class="tone-card-btn" data-tone="poetic">
+              <span class="emoji">✍️</span>
+              <span>Poetic & Rhyme</span>
+            </button>
+            <button type="button" class="tone-card-btn" data-tone="formal">
+              <span class="emoji">💼</span>
+              <span>Professional</span>
+            </button>
+            <button type="button" class="tone-card-btn" data-tone="short">
+              <span class="emoji">⚡</span>
+              <span>Short Status</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Custom Prompt Instruction (Optional) -->
+        <div class="form-group">
+          <label for="custom-prompt-input">Custom Context / Memory (Optional):</label>
+          <input type="text" id="custom-prompt-input" class="input-ctrl" placeholder="e.g. Mention our college trip or coding together" />
+        </div>
+
+        <!-- AI Output Box -->
+        <div class="form-group">
+          <div style="display: flex; justify-content: space-between; align-items: center;">
+            <label for="ai-generated-wish">Generated Wish (Editable):</label>
+            <button type="button" class="btn btn-secondary btn-sm" id="regenerate-wish-btn" title="Generate another creative variation">
+              <i class="fa-solid fa-arrows-rotate"></i> Regenerate
+            </button>
+          </div>
+          <div class="ai-wish-output-box">
+            <textarea id="ai-generated-wish" class="ai-output-textarea" rows="5" required></textarea>
+          </div>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" id="preview-card-btn">
+          <i class="fa-solid fa-image"></i> View Greeting Card
+        </button>
+        <button type="button" class="btn btn-secondary" id="copy-wish-btn">
+          <i class="fa-regular fa-copy"></i> Copy
+        </button>
+        <button type="submit" class="btn btn-whatsapp" id="send-whatsapp-btn">
+          <i class="fa-brands fa-whatsapp"></i> Send on WhatsApp
+        </button>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- 4. Bulk CSV Contact Upload Dialog -->
+  <dialog id="csv-upload-dialog" class="app-modal">
+    <div class="modal-header">
+      <h3><i class="fa-solid fa-file-csv text-primary"></i> Bulk Upload Contacts (CSV)</h3>
+      <button type="button" class="modal-close-btn" data-close-modal><i class="fa-solid fa-xmark"></i></button>
+    </div>
+    <div class="modal-body">
+      <p style="font-size: 0.88rem; color: var(--text-muted);">
+        Easily upload all your friends, relatives, and WhatsApp contact numbers at once using a CSV spreadsheet.
+      </p>
+
+      <div class="dropzone-box" id="csv-dropzone">
+        <i class="fa-solid fa-cloud-arrow-up"></i>
+        <h4>Drag & Drop your CSV file here</h4>
+        <p style="font-size: 0.82rem; color: var(--text-muted); margin-top: 0.25rem;">or click to browse files from your computer</p>
+        <input type="file" id="csv-file-input" accept=".csv,text/csv" style="display: none;" />
+      </div>
+
+      <div style="display: flex; justify-content: space-between; align-items: center;">
+        <button type="button" class="btn btn-secondary btn-sm" id="download-sample-csv-btn">
+          <i class="fa-solid fa-file-arrow-down"></i> Download Sample CSV Template
+        </button>
+        <span id="csv-parsed-count" style="font-size: 0.85rem; font-weight: 600; color: var(--accent-emerald);"></span>
+      </div>
+
+      <div id="csv-preview-table-wrap" style="max-height: 180px; overflow-y: auto; display: none; border: 1px solid var(--border-subtle); border-radius: var(--radius-sm);">
+        <table style="width: 100%; font-size: 0.8rem; border-collapse: collapse;">
+          <thead style="background: var(--bg-muted); position: sticky; top: 0;">
+            <tr>
+              <th style="padding: 6px 8px; text-align: left;">Name</th>
+              <th style="padding: 6px 8px; text-align: left;">Birthday</th>
+              <th style="padding: 6px 8px; text-align: left;">WhatsApp</th>
+              <th style="padding: 6px 8px; text-align: left;">Relation</th>
+            </tr>
+          </thead>
+          <tbody id="csv-preview-tbody"></tbody>
+        </table>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button type="button" class="btn btn-secondary" data-close-modal>Cancel</button>
+      <button type="button" class="btn btn-primary" id="confirm-csv-import-btn" disabled>Import Contacts</button>
+    </div>
+  </dialog>
+
+  <!-- 5. Digital Greeting Card Preview Dialog -->
+  <dialog id="card-preview-dialog" class="app-modal">
+    <div class="modal-header">
+      <h3>🎉 Greeting Card Preview</h3>
+      <button type="button" class="modal-close-btn" data-close-modal><i class="fa-solid fa-xmark"></i></button>
+    </div>
+    <div class="modal-body" style="padding: 1.5rem;">
+      <div class="greeting-card-stage" id="greeting-card-stage">
+        <img id="card-stage-avatar" class="card-stage-avatar" src="" alt="Photo" />
+        <h2 id="card-stage-name">Happy Birthday!</h2>
+        <div class="card-stage-msg" id="card-stage-text">Wishing you joy, health, and tremendous success!</div>
+        <div class="card-stage-from" id="card-stage-sender">With love & warm wishes</div>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button type="button" class="btn btn-secondary" id="blast-card-confetti-btn">
+        <i class="fa-solid fa-wand-magic-sparkles"></i> Confetti!
+      </button>
+      <button type="button" class="btn btn-whatsapp" id="card-send-whatsapp-btn">
+        <i class="fa-brands fa-whatsapp"></i> Send on WhatsApp
+      </button>
+    </div>
+  </dialog>
+
+  <!-- Core JavaScript Application Logic -->
+  <script src="app.js" defer></script>
+</body>
 </html>
-
